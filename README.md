@@ -1,7 +1,5 @@
 # Istanbul Street Vendor Atlas
 
-/skill:migrate-external-project Source: code archive. Migrate the attached project into Lovable.
-
 This project was built with [Lovable](https://lovable.dev).
 
 **Live app**: https://istanbul-street-vendor-atlas.lovable.app
@@ -25,6 +23,14 @@ npm i
 npm run dev
 ```
 
+## Teknolojiler
+
+- **Uygulama:** TanStack Start (React 19, TypeScript, Vite; sunucu tarafı render), Tailwind CSS v4, lucide-react ikonları, sonner bildirimleri.
+- **Harita:** Leaflet + react-leaflet, OpenStreetMap karoları.
+- **Veri ve giriş:** Firebase Firestore (gerçek zamanlı `onSnapshot`), Firebase Authentication (e-posta/şifre, Google, anonim).
+- **Yayın:** Lovable (Publish → `istanbul-street-vendor-atlas.lovable.app`).
+- **Test:** Vitest + Testing Library; isteğe bağlı Firestore/Auth emülatör testi.
+
 ## Veritabanı: Firebase (Firestore)
 
 Uygulama verisi Firestore'da durur (`buradayim-f9abe`, Tabla ile aynı veritabanı). Giriş Firebase Auth ile yapılır.
@@ -32,12 +38,20 @@ Uygulama verisi Firestore'da durur (`buradayim-f9abe`, Tabla ile aynı veritaban
 - **Ayarlar:** `.env` içindeki `VITE_FIREBASE_*` değerleri (web yapılandırması, gizli değildir). Belediye PIN'i de `.env` içindeki `VITE_BELEDIYE_PIN` ile okunur (istemci tarafında; bkz. bilinen sınır).
 - **Firebase Console'da açık olmalı:** Authentication → Sign-in method → *Anonymous*, *Email/Password*, *Google*; Authentication → Settings → Authorized domains'e yayın adresi (ör. `istanbul-street-vendor-atlas.lovable.app`).
 - **Güvenlik kuralları:** `firestore.rules`. Değişince yükleyin: `npx firebase deploy --only firestore:rules`.
-- **Mock satıcılar:** repodaki 10 demo satıcı, ürünleri ve değerlendirmeleriyle `saticilar/demo-01 … demo-10` olarak durur; eksikse uygulama ilk açılışta bir kez yazar. Belediyenin "Örnek veriyi sil" butonu bunlara dokunmaz.
+- **Mock satıcılar:** 16 demo satıcı (fotoğraf, ürün ve değerlendirmeleriyle) `saticilar/demo-01 … demo-16` olarak durur; eksikse uygulama ilk açılışta bir kez yazar. Demo satıcılar haritada hep yayında görünür. Belediyenin "Örnek veriyi sil" butonu bunlara dokunmaz.
 - **Emülatör testi (isteğe bağlı):**
   ```sh
   npx firebase emulators:start --only firestore,auth --project demo-atlas
   RUN_FIRESTORE_EMULATOR_TESTS=1 VITE_FIREBASE_PROJECT_ID=demo-atlas npx vitest run src/test/firestore-flow.test.ts
   ```
+  Uygulamayı emülatöre bağlamak için `VITE_FIREBASE_EMULATOR=1` (portlar: `VITE_FIRESTORE_EMULATOR_PORT`, `VITE_AUTH_EMULATOR_PORT`; varsayılan 8080 / 9099).
+
+## Satıcı
+
+- **Kayıt:** ad, kategori, tanıtım, satış şekli, çalışma saatleri ve zorunlu **tezgâh fotoğrafı**. Fotoğraf tarayıcıda küçültülür (en uzun kenar 720 px, JPEG) ve satıcı kaydında saklanır; Keşfet'te ve satıcı sayfasında görünür.
+- **Satışa başla / Satışı bitir:** cihaz konumu satıcı kaydındaki son konumun üzerine yazılır; satış bitince konum silinir. Son sinyalden 3 saat sonra satıcı haritadan kendiliğinden düşer.
+- **Ürünler, izin no, gün sonu indirimi;** talebe "İlgileniyorum" deyince müşteriye bildirim gider.
+- **"Kart geçer" (tasarım önizlemesi):** satıcı panelindeki anahtar yalnızca `kartKabul` işaretini yazar; müşteri "Temassız ödeme kabul eder" görür. `/satici/pos-kurulum` ve `/satici/odeme-demo` ekranları ödeme almaz: kart/IBAN alanı yok, ödeme sağlayıcısına veya NFC'ye istek yok, Firestore'a ödeme verisi yazılmaz.
 
 ## Belediye paneli (`/belediye`)
 
@@ -50,4 +64,4 @@ Satıcı izinlerini onaylar ve talebi/arzı canlı izler (Firestore `onSnapshot`
 - **Onay bekleyenler → Onayla:** `izinOnay = true`, `onayZamani = şimdi`; "Belediye izinli" işareti müşteri haritasında, satıcı panelinde ve satıcı sayfasında anında görünür.
 - **Örnek veri:** "Örnek veri yükle" / "Örnek veriyi sil" yalnızca `seed: true` kayıtlarla çalışır.
 
-**Bilinen sınır:** PIN istemci tarafında kontrol edilir ve derlenmiş JavaScript'in içindedir; kurallar onay alanlarını ayrı bir güncelleme yoluna sınırlasa da teknik bilgisi olan biri bu alanı yazabilir. Hackathon kapsamında kabul edildi; gerçek sürümde belediye hesabı + custom claim (ya da sunucu tarafı onay) gerekir. Aynı şekilde bildirimler sunucu olmadan istemciden yazılır.
+**Bilinen sınır:** PIN istemci tarafında kontrol edilir ve derlenmiş JavaScript'in içindedir; kurallar onay alanlarını ayrı bir güncelleme yoluna sınırlasa da teknik bilgisi olan biri bu alanı yazabilir. Hackathon kapsamında kabul edildi; gerçek sürümde belediye hesabı + custom claim (ya da sunucu tarafı onay) gerekir. Aynı şekilde bildirimler sunucu olmadan istemciden yazılır. Talep kayıtları isim içermez ama oluşturanın kullanıcı kimliğini (`musteriUid`) taşır ve herkese okunur; gerçek sürümde belediyeye yalnızca toplulaştırılmış veri açılmalı.
