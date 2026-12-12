@@ -12,6 +12,13 @@ export function Logo() {
   );
 }
 
+const NAV = [
+  { to: "/", label: "Keşfet", icon: MapPin },
+  { to: "/account", label: "Taleplerim", icon: Heart },
+  { to: "/vendor-dashboard", label: "Satıcı ol", icon: Store },
+  { to: "/belediye", label: "Belediye paneli", icon: Landmark },
+] as const;
+
 export function AppHeader() {
   const { user, loading } = useAuth();
   const profile = useProfile(user?.id);
@@ -21,10 +28,9 @@ export function AppHeader() {
       <div className="mx-auto flex h-[76px] max-w-[1480px] items-center justify-between gap-4 px-5 md:px-8">
         <Logo />
         <nav className="hidden items-center gap-1 md:flex" aria-label="Ana menü">
-          <Link to="/" className="button-ghost"><MapPin className="h-4 w-4" /> Keşfet</Link>
-          <Link to="/account" className="button-ghost"><Heart className="h-4 w-4" /> Taleplerim</Link>
-          <Link to="/vendor-dashboard" className="button-ghost"><Store className="h-4 w-4" /> Satıcı ol</Link>
-          <Link to="/belediye" className="button-ghost"><Landmark className="h-4 w-4" /> Belediye paneli</Link>
+          {NAV.map(({ to, label, icon: Icon }) => (
+            <Link key={to} to={to} className="button-ghost"><Icon className="h-4 w-4" /> {label}</Link>
+          ))}
         </nav>
         <button
           type="button"
@@ -36,6 +42,20 @@ export function AppHeader() {
           <span className="max-w-32 truncate">{user ? profile?.ad ?? user.displayName ?? "Hesabım" : "Giriş yap"}</span>
         </button>
       </div>
+      {/* Mobil: aynı sekmeler, yatay kaydırılabilir çip satırı */}
+      <nav className="-mt-2 flex gap-2 overflow-x-auto px-5 pb-3 md:hidden" aria-label="Ana menü">
+        {NAV.map(({ to, label, icon: Icon }) => (
+          <Link
+            key={to}
+            to={to}
+            className="chip shrink-0"
+            activeOptions={{ exact: to === "/" }}
+            activeProps={{ "data-active": "true" } as Record<string, string>}
+          >
+            <Icon className="h-3.5 w-3.5" /> {label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }
