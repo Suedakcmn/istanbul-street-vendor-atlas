@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BelediyeRouteImport } from './routes/belediye'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedVendorDashboardRouteImport } from './routes/_authenticated/vendor-dashboard'
 import { Route as VendorVendorIdRouteImport } from './routes/vendor/$vendorId'
@@ -28,6 +29,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BelediyeRoute = BelediyeRouteImport.update({
+  id: '/belediye',
+  path: '/belediye',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
@@ -50,6 +56,7 @@ const VendorVendorIdRoute = VendorVendorIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/belediye': typeof BelediyeRoute
   '/account': typeof AuthenticatedAccountRoute
   '/vendor-dashboard': typeof AuthenticatedVendorDashboardRoute
   '/vendor/$vendorId': typeof VendorVendorIdRoute
@@ -57,6 +64,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/belediye': typeof BelediyeRoute
   '/account': typeof AuthenticatedAccountRoute
   '/vendor-dashboard': typeof AuthenticatedVendorDashboardRoute
   '/vendor/$vendorId': typeof VendorVendorIdRoute
@@ -66,6 +74,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/belediye': typeof BelediyeRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/vendor-dashboard': typeof AuthenticatedVendorDashboardRoute
   '/vendor/$vendorId': typeof VendorVendorIdRoute
@@ -73,14 +82,26 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/account' | '/vendor-dashboard' | '/vendor/$vendorId'
+    | '/'
+    | '/auth'
+    | '/belediye'
+    | '/account'
+    | '/vendor-dashboard'
+    | '/vendor/$vendorId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/account' | '/vendor-dashboard' | '/vendor/$vendorId'
+  to:
+    | '/'
+    | '/auth'
+    | '/belediye'
+    | '/account'
+    | '/vendor-dashboard'
+    | '/vendor/$vendorId'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/belediye'
     | '/_authenticated/account'
     | '/_authenticated/vendor-dashboard'
     | '/vendor/$vendorId'
@@ -90,6 +111,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  BelediyeRoute: typeof BelediyeRoute
   VendorVendorIdRoute: typeof VendorVendorIdRoute
 }
 
@@ -114,6 +136,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/belediye': {
+      id: '/belediye'
+      path: '/belediye'
+      fullPath: '/belediye'
+      preLoaderRoute: typeof BelediyeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/account': {
@@ -157,6 +186,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  BelediyeRoute: BelediyeRoute,
   VendorVendorIdRoute: VendorVendorIdRoute,
 }
 export const routeTree = rootRouteImport

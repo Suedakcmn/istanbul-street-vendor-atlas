@@ -1,0 +1,271 @@
+rules_version = '2';
+
+// Tabla + İstanbul Street Vendor Atlas ortak kuralları (aynı Firestore: buradayim-f9abe).
+// Tabla'nın kurallarının genişletilmiş hâlidir; Tabla istemcisi aynen çalışmaya devam eder.
+// - Satıcı dokümanını yalnızca sahibi günceller; izinOnay/onayZamani/ownerUid/urun/demo/seed alanlarına dokunamaz.
+// - izinOnay yalnızca "belediye yolu" ile (sadece izinOnay/onayZamani değişen güncelleme) yazılır.
+//   Belediye PIN'i istemci tarafında kontrol edilir: bilinen sınır (README).
+// - Mock satıcılar (demo-01 … demo-10) sahipsizdir; yalnızca bir kez, ürün ve yorumlarıyla birlikte oluşturulabilir.
+// - Örnek veri (seed: true) herkesçe silinebilir.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function girisli() { return request.auth != null; }
+    function degisen() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function saticiSahibi(saticiId) {
+      // getAfter: aynı toplu yazmada oluşturulan satıcıyı da görür (örnek veri, indirim duyurusu).
+      return getAfter(/databases/$(database)/documents/saticilar/$(saticiId)).data.ownerUid == request.auth.uid;
+    }
+    // İstanbul saatine göre gün numarası (istemcideki gunNo / dayNumber ile aynı).
+    function bugunNo() { return string(int((request.time.toMillis() + 10800000) / 86400000)); }
+    function gecerliUrun(u) {
+      return u in ['kestane', 'misir', 'simit', 'sebze', 'sokak_lezzetleri', 'kahve_icecek', 'cicek', 'diger'];
+    }
+    function metinMi(d, k, en) { return !(k in d) || d[k] == null || (d[k] is string && d[k].size() <= en); }
+    // Satıcının yazdığı alanlar (varsa) makul olmalı.
+    function gecerliSatis(d) {
+      return (!('fiyat' in d) || d.fiyat == null || (d.fiyat is number && d.fiyat >= 0 && d.fiyat <= 100000))
+        && (!('stok' in d) || d.stok in ['bol', 'az'])
+        // gunler: yalnızca son 7 günün gün numaraları (konum değil)
+        && (!('gunler' in d) || (d.gunler is list && d.gunler.size() <= 7))
+        && (!('indirim' in d) || d.indirim == null || d.indirim.get('kalan', null) == null
+            || (d.indirim.kalan is int && d.indirim.kalan >= 1 && d.indirim.kalan <= 9999))
+        && d.ad is string && d.ad.size() >= 1 && d.ad.size() <= 60
+        && metinMi(d, 'izinNo', 40) && metinMi(d, 'aciklama', 300) && metinMi(d, 'gorsel', 500)
+        && metinMi(d, 'calismaSaatleri', 60) && metinMi(d, 'konumEtiketi', 80)
+        && (!('satisModeli' in d) || d.satisModeli in ['fixed', 'mobile'])
+        && (!('mola' in d) || d.mola is bool);
+    }
+
+    // Puan ve yorum ortalamaları istemcide hesaplanır: herkese okunur (kişisel bilgi içermez).
+    match /{yol=**}/puanlar/{puanId} {
+      allow read: if true;
+    }
+    match /{yol=**}/yorumlar/{yorumId} {
+      allow read: if true;
+    }
+    match /{yol=**}/urunler/{urunId} {
+      allow read: if true;
+    }
+
+    match /saticilar/{saticiId} {
+      allow read: if true;
+
+      function saticiYolu() { return /databases/$(database)/documents/saticilar/$(saticiId); }
+      // get: işlemden önceki hâl (silme), getAfter: aynı toplu yazmada oluşturulan satıcı.
+      function saticiSahibiMi() {
+        return get(saticiYolu()).data.ownerUid == request.auth.uid
+          || getAfter(saticiYolu()).data.ownerUid == request.auth.uid;
+      }
+      // Mock satıcı bu toplu yazmada oluşturuluyor (yalnızca ilk kez).
+      function demoOlusuyor() {
+        return !exists(saticiYolu()) && getAfter(saticiYolu()).data.get('demo', false) == true;
+      }
+      function qrBelirteci() {
+        return getAfter(/databases/$(database)/documents/saticilar/$(saticiId)/gizli/qr).data.token;
+      }
+      function qrKaniti() {
+        return get(/databases/$(database)/documents/saticilar/$(saticiId)/qrKanit/$(request.auth.uid)).data;
+      }
+      function gecerliPuan(d) {
+        return d.puan is int && d.puan >= 1 && d.puan <= 5
+          && d.etiketler is list && d.etiketler.size() <= 5
+          && d.etiketler.hasOnly(['Sıcak', 'Taze', 'Güler yüzlü', 'Bol susamlı', 'Hızlı']);
+      }
+      function gecerliUrunKaydi(d) {
+        return d.keys().hasOnly(['ad', 'fiyat', 'gorsel', 'mevcut', 'olusturma'])
+          && d.ad is string && d.ad.size() >= 1 && d.ad.size() <= 60
+          && d.fiyat is number && d.fiyat >= 0 && d.fiyat <= 100000
+          && d.mevcut is bool
+          && metinMi(d, 'gorsel', 500);
+      }
+      function gecerliYorum(d) {
+        return d.puan is int && d.puan >= 1 && d.puan <= 5
+          && d.yorum is string && d.yorum.size() <= 300
+          && d.yazar is string && d.yazar.size() >= 1 && d.yazar.size() <= 60
+          && d.zaman is int;
+      }
+
+      // QR belirteci: yalnızca satıcı okur/yazar. (Satıcı dokümanı herkese açık olduğu için orada tutulmaz.)
+      match /gizli/{belge} {
+        allow read, write: if girisli() && saticiSahibiMi();
+      }
+
+      // QR'ı okutan kişinin "bu QR'ı gördüm" kanıtı: belirteç doğruysa yazılır; yalnızca kendisi ve satıcı okur.
+      match /qrKanit/{kanitUid} {
+        allow read: if girisli() && (kanitUid == request.auth.uid || saticiSahibiMi());
+        allow create, update: if girisli()
+          && kanitUid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['token', 'zaman'])
+          && request.resource.data.zaman is int
+          && math.abs(request.resource.data.zaman - request.time.toMillis()) < 600000
+          && request.resource.data.token == qrBelirteci();
+      }
+
+      // Tabla QR puanı: yalnızca geçerli QR kanıtı olan kişi, satıcı başına günde bir kez (kimlik "<uid>_<gün>").
+      match /puanlar/{puanId} {
+        allow create: if girisli() && gecerliPuan(request.resource.data) && (
+          (
+            puanId == request.auth.uid + '_' + bugunNo()
+            && request.resource.data.keys().hasOnly(['uid', 'puan', 'etiketler', 'zaman'])
+            && request.resource.data.uid == request.auth.uid
+            && qrKaniti().token == qrBelirteci()
+            && qrKaniti().zaman > request.time.toMillis() - 7200000 // QR son 2 saatte okutulmuş olmalı
+          ) || (
+            // örnek veri: yalnızca seed satıcının sahibi, seed işaretiyle
+            request.resource.data.get('seed', false) == true
+            && getAfter(saticiYolu()).data.get('seed', false) == true
+            && saticiSahibiMi()
+          )
+        );
+        allow delete: if girisli() && resource.data.get('seed', false) == true;
+      }
+
+      // Değerlendirme (yıldız + yorum): kişi başına bir tane (kimlik = uid), kendi tezgâhına değil.
+      match /yorumlar/{yorumId} {
+        allow create, update: if girisli()
+          && yorumId == request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid', 'puan', 'yorum', 'yazar', 'zaman'])
+          && request.resource.data.uid == request.auth.uid
+          && gecerliYorum(request.resource.data)
+          && !saticiSahibiMi();
+        // mock satıcının değerlendirmeleri: yalnızca satıcıyla aynı toplu yazmada
+        allow create: if girisli()
+          && yorumId.matches('demo-[0-9]+')
+          && request.resource.data.keys().hasOnly(['uid', 'puan', 'yorum', 'yazar', 'zaman', 'demo'])
+          && request.resource.data.demo == true
+          && gecerliYorum(request.resource.data)
+          && demoOlusuyor();
+        allow delete: if girisli() && yorumId == request.auth.uid;
+      }
+
+      // Ürünler: satıcı yönetir; mock satıcının ürünleri yalnızca satıcıyla aynı toplu yazmada.
+      match /urunler/{urunId} {
+        allow create: if girisli() && gecerliUrunKaydi(request.resource.data) && (demoOlusuyor() || saticiSahibiMi());
+        allow update: if girisli() && gecerliUrunKaydi(request.resource.data) && saticiSahibiMi();
+        allow delete: if girisli() && saticiSahibiMi();
+      }
+
+      // Favoriye ekleyenler: kişi kendini ekler/çıkarır; satıcı "satıştayım" bildirimi için okur.
+      match /takipciler/{takipciUid} {
+        allow read: if girisli() && (takipciUid == request.auth.uid || saticiSahibiMi());
+        allow create, update: if girisli() && takipciUid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['zaman']) && request.resource.data.zaman is int;
+        allow delete: if girisli() && takipciUid == request.auth.uid;
+      }
+
+      // Günlük sayaçlar (yalnızca sayı). Yol tarifi: herkes 1 artırır. Geliyorum: yalnızca satıcı artırır.
+      match /gunluk/{gun} {
+        function eski(k) { return resource == null ? 0 : resource.data.get(k, 0); }
+        function yeni(k) { return request.resource.data.get(k, 0); }
+        allow read: if girisli() && saticiSahibiMi();
+        allow create, update: if girisli()
+          && gun == bugunNo()
+          && request.resource.data.keys().hasOnly(['yolTarifi', 'geliyorum'])
+          && yeni('yolTarifi') is int && yeni('geliyorum') is int
+          && (yeni('yolTarifi') == eski('yolTarifi') || yeni('yolTarifi') == eski('yolTarifi') + 1)
+          && (yeni('geliyorum') == eski('geliyorum')
+              || (saticiSahibiMi() && yeni('geliyorum') > eski('geliyorum') && yeni('geliyorum') <= eski('geliyorum') + 50));
+      }
+
+      allow create: if girisli()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.izinOnay == false
+        && request.resource.data.get('demo', false) == false
+        && gecerliUrun(request.resource.data.urun)
+        && gecerliSatis(request.resource.data);
+
+      // Mock satıcı: sabit kimlik, sahipsiz, onaysız; yalnızca yoksa oluşturulur.
+      allow create: if girisli()
+        && saticiId.matches('demo-(0[1-9]|10)')
+        && request.resource.data.demo == true
+        && request.resource.data.ownerUid == null
+        && request.resource.data.izinOnay == false
+        && request.resource.data.get('seed', false) == false
+        && gecerliUrun(request.resource.data.urun)
+        && gecerliSatis(request.resource.data);
+
+      // Satıcının kendi güncellemesi: izinOnay, onayZamani, sahiplik, ürün ve işaretler değişemez.
+      allow update: if girisli()
+        && resource.data.ownerUid == request.auth.uid
+        && !degisen().hasAny(['izinOnay', 'onayZamani', 'ownerUid', 'urun', 'demo', 'seed'])
+        && gecerliSatis(request.resource.data);
+
+      // Belediye paneli: yalnızca onay alanları.
+      allow update: if girisli()
+        && degisen().size() > 0
+        && degisen().hasOnly(['izinOnay', 'onayZamani'])
+        && request.resource.data.izinOnay is bool;
+
+      allow delete: if girisli()
+        && (resource.data.ownerUid == request.auth.uid || resource.data.get('seed', false) == true);
+    }
+
+    match /talepler/{talepId} {
+      // Talepler anonimdir (isim yok, konum ~100 m'ye yuvarlanır); belediye ısı haritası için okunur.
+      allow read: if true;
+
+      allow create: if girisli()
+        && request.resource.data.musteriUid == request.auth.uid
+        && request.resource.data.cevap == null
+        && gecerliUrun(request.resource.data.urun)
+        && request.resource.data.lat is number
+        && request.resource.data.lng is number
+        && (request.resource.data.get('adet', 1) is int
+            && request.resource.data.get('adet', 1) >= 1 && request.resource.data.get('adet', 1) <= 50)
+        && request.resource.data.get('durum', 'open') == 'open'
+        && metinMi(request.resource.data, 'urunAdi', 40)
+        && metinMi(request.resource.data, 'konumMetni', 40)
+        && (!('zamanTercihi' in request.resource.data)
+            || request.resource.data.zamanTercihi in ['simdi', 'sabah', 'ogle', 'ikindi', 'aksam']);
+
+      // Cevap: yalnızca satıcılar, yalnızca bir kez, yalnızca cevap alanı.
+      allow update: if girisli()
+        && resource.data.cevap == null
+        && degisen().hasOnly(['cevap'])
+        && saticiSahibi(request.resource.data.cevap.saticiId);
+
+      // Müşteri kendi talebini kapatır.
+      allow update: if girisli()
+        && resource.data.musteriUid == request.auth.uid
+        && degisen().hasOnly(['durum'])
+        && request.resource.data.durum in ['open', 'cancelled'];
+
+      allow delete: if girisli()
+        && (resource.data.musteriUid == request.auth.uid || resource.data.get('seed', false) == true);
+    }
+
+    // İndirim duyurularının kaydı (belediyenin 7 günlük göstergesi için).
+    match /indirimler/{indirimId} {
+      allow read: if true;
+      allow create: if girisli() && saticiSahibi(request.resource.data.saticiId);
+      allow delete: if girisli() && resource.data.get('seed', false) == true;
+    }
+
+    // Kullanıcı profili ve kişisel alt koleksiyonlar: yalnızca kendisi.
+    match /kullanicilar/{kUid} {
+      allow read: if girisli() && kUid == request.auth.uid;
+      allow create, update: if girisli() && kUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['ad', 'olusturma'])
+        && request.resource.data.ad is string && request.resource.data.ad.size() <= 60;
+
+      match /favoriler/{saticiId} {
+        allow read, delete: if girisli() && kUid == request.auth.uid;
+        allow create, update: if girisli() && kUid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['zaman']) && request.resource.data.zaman is int;
+      }
+
+      // Bildirimler: talep, favori ve ilgi bildirimleri başka kullanıcının istemcisinden yazılır (sunucu yok).
+      match /bildirimler/{bildirimId} {
+        allow read, delete: if girisli() && kUid == request.auth.uid;
+        allow update: if girisli() && kUid == request.auth.uid && degisen().hasOnly(['okundu']);
+        allow create: if girisli()
+          && request.resource.data.keys().hasOnly(['tur', 'mesaj', 'okundu', 'zaman'])
+          && request.resource.data.okundu == false
+          && request.resource.data.tur is string && request.resource.data.tur.size() <= 40
+          && request.resource.data.mesaj is string && request.resource.data.mesaj.size() <= 300
+          && request.resource.data.zaman is int;
+      }
+    }
+  }
+}

@@ -26,8 +26,19 @@ const images: Record<string, string> = {
   "tabla-pogaca.jpg": pogaca.url,
 };
 
-export function tablaImage(path: string | null) {
-  if (!path) return simitCart.url;
+const categoryImages: Record<string, string> = {
+  simit: simitCart.url,
+  kestane: kestane.url,
+  misir: misir.url,
+  sebze: meyve.url,
+  sokak_lezzetleri: pilav.url,
+  kahve_icecek: kahve.url,
+  cicek: cicek.url,
+};
+
+/** Görseli olmayan satıcıya (ör. Tabla'dan gelen kayıt) kategorisinin fotoğrafı gösterilir. */
+export function tablaImage(path: string | null, category?: string) {
+  if (!path) return (category && categoryImages[category]) || simitCart.url;
   const filename = path.split("/").pop();
   return (filename && images[filename]) || path;
 }

@@ -1,12 +1,10 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { MapPin, Search, SlidersHorizontal } from "lucide-react";
 import { AppHeader } from "@/components/app-header";
 import { VendorCard } from "@/components/vendor-card";
-import { publicVendorsQuery } from "@/lib/queries";
 import { CATEGORY_OPTIONS } from "@/lib/tabla";
-import { usePublicRealtime } from "@/hooks/use-public-realtime";
+import { usePublicVendors } from "@/hooks/use-tabla";
 
 const TablaMap = lazy(() => import("@/components/tabla-map"));
 
@@ -21,7 +19,6 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(publicVendorsQuery),
   component: Index,
 });
 
@@ -30,11 +27,12 @@ function MapFallback() {
 }
 
 function Index() {
-  const { data: vendors } = useSuspenseQuery(publicVendorsQuery);
+  const data = usePublicVendors();
+  const loading = data === undefined;
+  const vendors = useMemo(() => data ?? [], [data]);
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  usePublicRealtime();
 
   const filtered = useMemo(() => vendors.filter((vendor) => {
     const matchesCategory = category === "all" || vendor.category === category;
@@ -74,14 +72,14 @@ function Index() {
             <div className="mb-4 mt-5 flex items-end justify-between">
               <div>
                 <p className="eyebrow text-muted-foreground">Yakındaki tablalar</p>
-                <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight">{filtered.length} satıcı seni bekliyor</h2>
+                <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight">{loading ? "Satıcılar yükleniyor…" : `${filtered.length} satıcı seni bekliyor`}</h2>
               </div>
               <span className="hidden text-xs text-muted-foreground sm:block">Canlı konumlar otomatik yenilenir</span>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
               {filtered.map((vendor) => <VendorCard key={vendor.id} vendor={vendor} selected={selectedId === vendor.id} onSelect={() => setSelectedId(vendor.id)} />)}
             </div>
-            {filtered.length === 0 && <div className="empty-state"><Search className="mx-auto mb-3 h-6 w-6" /><p className="font-medium text-foreground">Bu aramayla eşleşen satıcı yok.</p><button className="button-ghost mt-2" onClick={() => { setQuery(""); setCategory("all"); }}>Filtreleri temizle</button></div>}
+            {!loading && filtered.length === 0 && <div className="empty-state"><Search className="mx-auto mb-3 h-6 w-6" /><p className="font-medium text-foreground">Bu aramayla eşleşen satıcı yok.</p><button className="button-ghost mt-2" onClick={() => { setQuery(""); setCategory("all"); }}>Filtreleri temizle</button></div>}
           </section>
 
           <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">

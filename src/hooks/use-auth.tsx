@@ -1,12 +1,16 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import type { Session, User } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import { onAuthStateChanged, signOut as firebaseSignOut } from "firebase/auth";
+import { firebaseAuth, firebaseConfigured } from "@/lib/firebase";
+
+export type AppUser = {
+  id: string;
+  email: string | null;
+  displayName: string | null;
+};
 
 type AuthContextValue = {
-  session: Session | null;
-  user: User | null;
+  user: AppUser | null;
   loading: boolean;
   signOut: () => Promise<void>;
 };
@@ -14,41 +18,33 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
+  const [user, setUser] = useState<AppUser | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
-  const queryClient = useQueryClient();
 
   useEffect(() => {
-    let active = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      setSession(data.session);
+    if (!firebaseConfigured) {
       setLoading(false);
-    });
-    const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
-      if (!active) return;
-      setSession(nextSession);
+      return;
+    }
+    let first = true;
+    return onAuthStateChanged(firebaseAuth(), (next) => {
+      // Anonim oturum (belediye paneli, örnek veri) hesap sayılmaz.
+      setUser(next && !next.isAnonymous ? { id: next.uid, email: next.email, displayName: next.displayName } : null);
       setLoading(false);
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      void router.invalidate();
-      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+      if (!first) void router.invalidate();
+      first = false;
     });
-    return () => {
-      active = false;
-      data.subscription.unsubscribe();
-    };
-  }, [queryClient, router]);
+  }, [router]);
 
   const value = useMemo<AuthContextValue>(() => ({
-    session,
-    user: session?.user ?? null,
+    user,
     loading,
     signOut: async () => {
-      await supabase.auth.signOut();
-      setSession(null);
+      await firebaseSignOut(firebaseAuth());
+      setUser(null);
     },
-  }), [loading, session]);
+  }), [loading, user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
@@ -58,3 +54,4 @@ export function useAuth() {
   if (!context) throw new Error("useAuth must be used inside AuthProvider");
   return context;
 }
+

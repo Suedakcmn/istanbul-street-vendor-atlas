@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Heart, MapPin, Store, UserRound } from "lucide-react";
+import { Heart, Landmark, MapPin, Store, UserRound } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { useProfile } from "@/hooks/use-tabla";
 
 export function Logo() {
   return (
@@ -13,6 +14,7 @@ export function Logo() {
 
 export function AppHeader() {
   const { user, loading } = useAuth();
+  const profile = useProfile(user?.id);
   const navigate = useNavigate();
   return (
     <header className="relative z-40 border-b border-border/70 bg-background/95 backdrop-blur-md">
@@ -22,6 +24,7 @@ export function AppHeader() {
           <Link to="/" className="button-ghost"><MapPin className="h-4 w-4" /> Keşfet</Link>
           <Link to="/account" className="button-ghost"><Heart className="h-4 w-4" /> Taleplerim</Link>
           <Link to="/vendor-dashboard" className="button-ghost"><Store className="h-4 w-4" /> Satıcı ol</Link>
+          <Link to="/belediye" className="button-ghost"><Landmark className="h-4 w-4" /> Belediye paneli</Link>
         </nav>
         <button
           type="button"
@@ -30,7 +33,7 @@ export function AppHeader() {
           onClick={() => void navigate({ to: user ? "/account" : "/auth" })}
         >
           <UserRound className="h-4 w-4" />
-          <span className="max-w-32 truncate">{user ? user.user_metadata["display_name"] ?? "Hesabım" : "Giriş yap"}</span>
+          <span className="max-w-32 truncate">{user ? profile?.ad ?? user.displayName ?? "Hesabım" : "Giriş yap"}</span>
         </button>
       </div>
     </header>

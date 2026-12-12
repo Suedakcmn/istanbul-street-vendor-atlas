@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Clock3, MapPin, Package, Star } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Clock3, MapPin, Package, Percent, Star } from "lucide-react";
 import { tablaImage } from "@/lib/tabla-assets";
 import { categoryLabel, relativeTime, type VendorSummary } from "@/lib/tabla";
 
@@ -16,7 +16,7 @@ export function VendorCard({ vendor, selected, onSelect }: {
       onMouseEnter={onSelect}
     >
       <Link to="/vendor/$vendorId" params={{ vendorId: vendor.id }} className="relative block w-[112px] shrink-0 overflow-hidden rounded-xl sm:w-[150px]">
-        <img src={tablaImage(vendor.image_url)} alt={vendor.business_name} className="image-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+        <img src={tablaImage(vendor.image_url, vendor.category)} alt={vendor.business_name} className="image-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
         {vendor.is_demo && <span className="badge absolute left-2 top-2 !bg-card/90">Demo</span>}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col py-1 pr-1">
@@ -34,7 +34,9 @@ export function VendorCard({ vendor, selected, onSelect }: {
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <span className="flex items-center gap-1"><Star className="h-3.5 w-3.5 text-sun" /> {vendor.average_rating?.toFixed(1) ?? "Yeni"} <span>({vendor.review_count})</span></span>
           <span className="flex items-center gap-1"><Package className="h-3.5 w-3.5" /> {vendor.product_count} ürün</span>
+          {vendor.permit_approved && <span className="flex items-center gap-1 font-semibold text-success"><BadgeCheck className="h-3.5 w-3.5" /> Belediye izinli</span>}
         </div>
+        {vendor.discount && <p className="mt-2"><span className="badge badge-warm"><Percent className="h-3 w-3" /> {vendor.discount.text}{vendor.discount.price ? ` · ${vendor.discount.price}` : ""}</span></p>}
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
           {session ? (
             <div>
