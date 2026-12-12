@@ -22,6 +22,7 @@ type SeedVendor = {
   izinNo: string;
   gorsel: string;
   indirim?: { metin: string; fiyat: string };
+  kartKabul?: boolean;
   gunler: number[]; // bugünden kaç gün önce "Buradayım" dendi
   puanlar?: [number, string[]][];
 };
@@ -29,9 +30,9 @@ type SeedVendor = {
 const P = (n: number, puan: number, etiketler: string[]) => Array.from({ length: n }, () => [puan, etiketler] as [number, string[]]);
 
 const VENDORS: SeedVendor[] = [
-  { ad: "Hasan Abi", urun: "kestane", lat: 41.0173, lng: 28.9738, dk: 14, fiyat: 80, stok: "bol", not: "Sıcak sıcak", onay: true, izinNo: "FTH-2025-0412", gorsel: "tabla-kestane.jpg", gunler: [0, 1, 3, 5], puanlar: [...P(8, 5, ["Sıcak", "Güler yüzlü"]), ...P(3, 4, ["Sıcak"]), [4, ["Taze"]]] },
+  { ad: "Hasan Abi", urun: "kestane", lat: 41.0173, lng: 28.9738, dk: 14, fiyat: 80, stok: "bol", not: "Sıcak sıcak", onay: true, izinNo: "FTH-2025-0412", gorsel: "tabla-kestane.jpg", kartKabul: true, gunler: [0, 1, 3, 5], puanlar: [...P(8, 5, ["Sıcak", "Güler yüzlü"]), ...P(3, 4, ["Sıcak"]), [4, ["Taze"]]] },
   { ad: "Ayşe Abla", urun: "misir", lat: 41.0193, lng: 28.9727, dk: 40, fiyat: 40, stok: "az", not: "Haşlama ve közleme", onay: true, izinNo: "FTH-2025-0388", gorsel: "tabla-misir.jpg", gunler: [0, 2, 4], puanlar: [[4, ["Sıcak"]], [5, ["Güler yüzlü", "Sıcak"]], [3, []]] },
-  { ad: "Simitçi Kadir", urun: "simit", lat: 41.0149, lng: 28.9771, dk: 5, fiyat: 20, stok: "bol", not: "Taze çıktı", onay: true, izinNo: "FTH-2024-1190", gorsel: "tabla-simit-arabasi.jpg", indirim: { metin: "Son 20 simit yarı fiyatına", fiyat: "10 TL" }, gunler: [0], puanlar: [...P(4, 5, ["Taze", "Bol susamlı"]), [4, ["Taze"]], [4, ["Hızlı"]]] },
+  { ad: "Simitçi Kadir", urun: "simit", lat: 41.0149, lng: 28.9771, dk: 5, fiyat: 20, stok: "bol", not: "Taze çıktı", onay: true, izinNo: "FTH-2024-1190", gorsel: "tabla-simit-arabasi.jpg", kartKabul: true, indirim: { metin: "Son 20 simit yarı fiyatına", fiyat: "10 TL" }, gunler: [0], puanlar: [...P(4, 5, ["Taze", "Bol susamlı"]), [4, ["Taze"]], [4, ["Hızlı"]]] },
   { ad: "Kestaneci Mehmet", urun: "kestane", lat: 41.0103, lng: 28.9643, dk: 95, fiyat: 75, stok: "az", not: "", onay: false, izinNo: "FTH-2025-0731", gorsel: "tabla-kestane.jpg", gunler: [0, 1], puanlar: [[3, []], [4, ["Hızlı"]]] },
   { ad: "Simitçi Ali", urun: "simit", bittiDk: 12, bolge: "Sirkeci", not: "", onay: true, izinNo: "FTH-2024-0907", gorsel: "tabla-simit-cart.jpg", gunler: [0, 6] },
   { ad: "Sebzeci Nuri", urun: "sebze", lat: 41.0109, lng: 28.9662, dk: 60, fiyat: 35, stok: "bol", not: "Domates, biber, salatalık", onay: true, izinNo: "FTH-2023-0057", gorsel: "tabla-meyve.jpg", gunler: [0, 1, 2, 3] },
@@ -84,6 +85,7 @@ export async function loadSampleData() {
       gorsel: s.gorsel,
       satisModeli: "mobile",
       calismaSaatleri: null,
+      kartKabul: s.kartKabul === true,
       olusturma: now - 30 * 24 * 60 * MINUTE,
       seed: true,
     });

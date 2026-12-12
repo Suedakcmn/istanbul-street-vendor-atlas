@@ -5,7 +5,7 @@ rules_version = '2';
 // - Satıcı dokümanını yalnızca sahibi günceller; izinOnay/onayZamani/ownerUid/urun/demo/seed alanlarına dokunamaz.
 // - izinOnay yalnızca "belediye yolu" ile (sadece izinOnay/onayZamani değişen güncelleme) yazılır.
 //   Belediye PIN'i istemci tarafında kontrol edilir: bilinen sınır (README).
-// - Mock satıcılar (demo-01 … demo-10) sahipsizdir; yalnızca bir kez, ürün ve yorumlarıyla birlikte oluşturulabilir.
+// - Mock satıcılar (demo-01 … demo-16) sahipsizdir; yalnızca bir kez, ürün ve yorumlarıyla birlikte oluşturulabilir.
 // - Örnek veri (seed: true) herkesçe silinebilir.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -22,6 +22,13 @@ service cloud.firestore {
       return u in ['kestane', 'misir', 'simit', 'sebze', 'sokak_lezzetleri', 'kahve_icecek', 'cicek', 'diger'];
     }
     function metinMi(d, k, en) { return !(k in d) || d[k] == null || (d[k] is string && d[k].size() <= en); }
+    // Tezgâh fotoğrafı: dosya adı/yol ya da https adresi, ya da istemcide küçültülmüş JPEG/PNG/WebP data URL (en çok 240 000 karakter).
+    function gecerliGorsel(d) {
+      return !('gorsel' in d) || d.gorsel == null
+        || (d.gorsel is string && (
+            (d.gorsel.size() <= 500 && d.gorsel.matches('^(https://[^\\s"<>]+|[A-Za-z0-9._/-]+)$'))
+            || (d.gorsel.size() <= 240000 && d.gorsel.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'))));
+    }
     // Satıcının yazdığı alanlar (varsa) makul olmalı.
     function gecerliSatis(d) {
       return (!('fiyat' in d) || d.fiyat == null || (d.fiyat is number && d.fiyat >= 0 && d.fiyat <= 100000))
@@ -31,10 +38,12 @@ service cloud.firestore {
         && (!('indirim' in d) || d.indirim == null || d.indirim.get('kalan', null) == null
             || (d.indirim.kalan is int && d.indirim.kalan >= 1 && d.indirim.kalan <= 9999))
         && d.ad is string && d.ad.size() >= 1 && d.ad.size() <= 60
-        && metinMi(d, 'izinNo', 40) && metinMi(d, 'aciklama', 300) && metinMi(d, 'gorsel', 500)
+        && metinMi(d, 'izinNo', 40) && metinMi(d, 'aciklama', 300) && gecerliGorsel(d)
         && metinMi(d, 'calismaSaatleri', 60) && metinMi(d, 'konumEtiketi', 80)
         && (!('satisModeli' in d) || d.satisModeli in ['fixed', 'mobile'])
-        && (!('mola' in d) || d.mola is bool);
+        && (!('mola' in d) || d.mola is bool)
+        // "Kart geçer": yalnızca bir işaret; ödeme verisi tutulmaz.
+        && (!('kartKabul' in d) || d.kartKabul is bool);
     }
 
     // Puan ve yorum ortalamaları istemcide hesaplanır: herkese okunur (kişisel bilgi içermez).
@@ -177,7 +186,7 @@ service cloud.firestore {
 
       // Mock satıcı: sabit kimlik, sahipsiz, onaysız; yalnızca yoksa oluşturulur.
       allow create: if girisli()
-        && saticiId.matches('demo-(0[1-9]|10)')
+        && saticiId.matches('demo-(0[1-9]|1[0-6])')
         && request.resource.data.demo == true
         && request.resource.data.ownerUid == null
         && request.resource.data.izinOnay == false

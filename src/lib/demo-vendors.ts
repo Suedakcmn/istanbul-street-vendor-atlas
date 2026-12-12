@@ -1,5 +1,6 @@
-// Repodaki mock satıcılar (drizzle/migrations/0001_import_tabla_demo_seed.sql), ürünleri ve değerlendirmeleriyle.
-// Firestore'da sabit kimliklerle (demo-01 … demo-10) ve `demo: true` işaretiyle durur; eksikse ilk açılışta yazılır.
+// Repodaki mock satıcılar (drizzle/migrations/0001_import_tabla_demo_seed.sql: demo-01 … demo-10) ve
+// Keşfet için eklenen demo-11 … demo-16, ürünleri ve değerlendirmeleriyle.
+// Firestore'da sabit kimliklerle ve `demo: true` işaretiyle durur; eksikse ilk açılışta yazılır.
 // `seed` işaretli değildir: belediyenin "Örnek veriyi sil" butonu bunları silmez.
 // Demo oturumları kaynakta 30 gün açıktı; burada da süre dolmaz (demo haritası boş kalmasın diye).
 import { doc, writeBatch } from "firebase/firestore";
@@ -14,6 +15,7 @@ type DemoVendor = {
   gorsel: string;
   satisModeli: SellingModel;
   calismaSaatleri: string;
+  kartKabul?: boolean;
   // Kaynaktaki canlı oturum (yoksa çevrimdışı)
   oturum: { lat: number; lng: number; etiket: string; dkOnce: number; mola?: boolean } | null;
   urunler: [ad: string, fiyat: number, gorsel: string | null, mevcut: boolean][];
@@ -89,6 +91,48 @@ export const DEMO_VENDORS: DemoVendor[] = [
     urunler: [["Çay", 15, "tabla-cay.jpg", true], ["Oralet", 20, null, true], ["Poğaça", 30, "tabla-pogaca.jpg", true]],
     yorumlar: [],
   },
+  {
+    id: "demo-11", ad: "Galata Simitçisi", urun: "simit", aciklama: "Karaköy iskelesinde sabah simidi, yanında taze çay.",
+    gorsel: "tabla-simit.jpg", satisModeli: "fixed", calismaSaatleri: "06:30 – 14:00", kartKabul: true,
+    oturum: { lat: 41.0222, lng: 28.9758, etiket: "Karaköy", dkOnce: 3 },
+    urunler: [["Simit", 25, "tabla-simit.jpg", true], ["Kaşarlı Simit", 45, null, true], ["Çay", 15, "tabla-cay.jpg", true]],
+    yorumlar: [[5, "İskeleye inerken en güzel durak.", "Demo Kullanıcı E", 1], [5, "Kartla ödeyebilmek büyük kolaylık.", "Demo Kullanıcı F", 4]],
+  },
+  {
+    id: "demo-12", ad: "Eminönü Kestane Kebap", urun: "kestane", aciklama: "Vapur yolunda közde kestane, kese kâğıdında.",
+    gorsel: "tabla-kestane.jpg", satisModeli: "mobile", calismaSaatleri: "12:00 – 23:00", kartKabul: true,
+    oturum: { lat: 41.0177, lng: 28.9738, etiket: "Eminönü İskelesi", dkOnce: 8 },
+    urunler: [["Kestane (100 g)", 85, "tabla-kestane.jpg", true], ["Kestane (200 g)", 160, null, true]],
+    yorumlar: [[5, "Sıcacık ve tam pişmiş.", "Demo Kullanıcı C", 2], [4, "Biraz sıra vardı ama değdi.", "Demo Kullanıcı G", 5]],
+  },
+  {
+    id: "demo-13", ad: "Sirkeci Poğaçacısı", urun: "simit", aciklama: "Gar önünde günde üç kez çıkan sıcak poğaça.",
+    gorsel: "tabla-pogaca.jpg", satisModeli: "fixed", calismaSaatleri: "07:00 – 16:00",
+    oturum: { lat: 41.015, lng: 28.9772, etiket: "Sirkeci", dkOnce: 15 },
+    urunler: [["Peynirli Poğaça", 30, "tabla-pogaca.jpg", true], ["Zeytinli Poğaça", 30, null, true], ["Açma", 30, null, false]],
+    yorumlar: [[4, "Peynirlisi çok iyi.", "Demo Kullanıcı D", 3]],
+  },
+  {
+    id: "demo-14", ad: "Mısır Çarşısı Kahvecisi", urun: "kahve_icecek", aciklama: "Çarşı kapısında taze çekilmiş Türk kahvesi ve salep.",
+    gorsel: "tabla-kahve.jpg", satisModeli: "fixed", calismaSaatleri: "09:00 – 20:00", kartKabul: true,
+    oturum: { lat: 41.0164, lng: 28.9703, etiket: "Mısır Çarşısı", dkOnce: 6 },
+    urunler: [["Türk Kahvesi", 65, "tabla-kahve.jpg", true], ["Salep", 75, null, true], ["Çay", 15, "tabla-cay.jpg", true]],
+    yorumlar: [[5, "Köpüğü yerinde.", "Demo Kullanıcı A", 2], [5, "Salebi tarçınlı ve koyu.", "Demo Kullanıcı H", 6], [4, "Güzel ama kalabalık.", "Demo Kullanıcı B", 7]],
+  },
+  {
+    id: "demo-15", ad: "Gülhane Çiçekçisi", urun: "cicek", aciklama: "Park kapısında mevsim çiçekleri ve küçük buketler.",
+    gorsel: "tabla-cicek.jpg", satisModeli: "mobile", calismaSaatleri: "10:00 – 19:00",
+    oturum: { lat: 41.0128, lng: 28.9808, etiket: "Gülhane Parkı", dkOnce: 20, mola: true },
+    urunler: [["Lale (tek)", 35, "tabla-cicek.jpg", true], ["Mevsim Buketi", 180, null, true]],
+    yorumlar: [[5, "Buketler çok özenli.", "Demo Kullanıcı F", 3]],
+  },
+  {
+    id: "demo-16", ad: "Süleymaniye Manavı", urun: "sebze", aciklama: "Tezgâhta günlük domates, biber, mevsim meyvesi.",
+    gorsel: "tabla-meyve.jpg", satisModeli: "fixed", calismaSaatleri: "08:00 – 19:00", kartKabul: true,
+    oturum: { lat: 41.016, lng: 28.9645, etiket: "Süleymaniye", dkOnce: 12 },
+    urunler: [["Domates (kg)", 40, null, true], ["Mevsim Meyvesi (kg)", 60, "tabla-meyve.jpg", true], ["Biber (kg)", 50, null, true]],
+    yorumlar: [[4, "Domatesler kokulu.", "Demo Kullanıcı G", 1], [5, "Fiyatlar uygun.", "Demo Kullanıcı E", 2]],
+  },
 ];
 
 const MINUTE = 60_000;
@@ -130,6 +174,7 @@ export async function ensureDemoVendors(existingIds: string[]) {
         gorsel: v.gorsel,
         satisModeli: v.satisModeli,
         calismaSaatleri: v.calismaSaatleri,
+        kartKabul: v.kartKabul === true,
         olusturma: now - 30 * DAY,
         demo: true,
       });

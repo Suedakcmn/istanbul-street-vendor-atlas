@@ -66,7 +66,7 @@ describe.skipIf(!enabled)("Firestore akışı (emülatör)", () => {
   let vendorId = "";
   it("satıcı: kayıt, Buradayım (gün), izin no, indirim; onay alanına dokunamaz", async () => {
     const a = await as("satici@test.dev");
-    vendorId = await data.createVendor({ businessName: "Ayşe'nin Çay Arabası", category: "kahve_icecek", description: "Çay", sellingModel: "mobile", workingHours: "" });
+    vendorId = await data.createVendor({ businessName: "Ayşe'nin Çay Arabası", category: "kahve_icecek", description: "Çay", sellingModel: "mobile", workingHours: "", image: "data:image/jpeg;base64,/9j/4AAQSkZJRg==" });
     let v = await vendorDoc(vendorId);
     await data.startSelling(v, { lat: 41.0152, lng: 28.9768 }, "");
     v = await vendorDoc(vendorId);
@@ -80,6 +80,15 @@ describe.skipIf(!enabled)("Firestore akışı (emülatör)", () => {
     await denied(updateDoc(doc(db(), "saticilar", vendorId), { izinOnay: true, ad: "x" }));
     await denied(updateDoc(doc(db(), "saticilar", vendorId), { demo: true }));
     await data.addProduct(vendorId, "Çay", 15);
+    // görsel ve "Kart geçer"
+    expect((await vendorDoc(vendorId)).gorsel).toMatch(/^data:image\/jpeg;base64,/);
+    await data.saveVendorImage(vendorId, "data:image/png;base64,iVBORw0KGgo=");
+    await denied(updateDoc(doc(db(), "saticilar", vendorId), { gorsel: "data:text/html;base64,PHNjcmlwdD4=" }));
+    await denied(updateDoc(doc(db(), "saticilar", vendorId), { gorsel: "data:image/jpeg;base64," + "A".repeat(240_001) }));
+    await denied(updateDoc(doc(db(), "saticilar", vendorId), { kartKabul: "evet" }));
+    await data.setCardAcceptance(vendorId, true);
+    expect(data.summarize(await vendorDoc(vendorId), [], []).card_accepted).toBe(true);
+    expect(data.unitPriceOf(await vendorDoc(vendorId), [{ fiyat: 15, olusturma: 3 }, { fiyat: 25, olusturma: 1 }, { fiyat: 10, olusturma: 0, mevcut: false }])).toBe(25);
     await data.setSellingStatus(await vendorDoc(vendorId), "paused");
     expect(data.isOpen(await vendorDoc(vendorId))).toBe(false);
     await data.setSellingStatus(await vendorDoc(vendorId), "active");

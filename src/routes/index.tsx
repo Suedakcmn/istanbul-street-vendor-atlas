@@ -103,7 +103,7 @@ function Index() {
           </aside>
         </div>
       </main>
-      <footer className="border-t border-border/80 py-8 text-center text-xs text-muted-foreground">Tabla · Sokak esnafını komşularıyla buluşturur.</footer>
+      <footer className="border-t border-border/80 py-8 text-center text-xs text-muted-foreground"><p>Tabla · Sokak esnafını komşularıyla buluşturur.</p><p className="mt-1">Yakında: Partner bankalarla, satıcının telefonu temassız POS'a dönüşecek.</p></footer>
     </div>
   );
 }

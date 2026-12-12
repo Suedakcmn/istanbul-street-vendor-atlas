@@ -143,6 +143,8 @@ export type VendorSummary = {
   permit_approved: boolean;
   permit_no: string | null;
   discount: Discount | null;
+  /** "Kart geçer": satıcı temassız ödeme kabul ediyor (şimdilik yalnızca bilgi; ödeme alınmaz). */
+  card_accepted: boolean;
 };
 
 export type PublicProduct = {

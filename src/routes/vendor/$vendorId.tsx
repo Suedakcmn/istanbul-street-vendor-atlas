@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, BadgeCheck, Clock3, Heart, MapPin, Navigation, Package, Percent, QrCode, Star } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Clock3, CreditCard, Heart, MapPin, Navigation, Package, Percent, QrCode, Star } from "lucide-react";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/app-header";
 import { toggleFavorite, upsertReview } from "@/lib/tabla-data";
@@ -90,6 +90,7 @@ function VendorPage() {
               <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
                 <span className="flex items-center gap-1.5"><Star className="h-4 w-4 text-sun" /><strong>{vendor.average_rating?.toFixed(1) ?? "Yeni"}</strong><span className="text-muted-foreground">({vendor.review_count} değerlendirme)</span></span>
                 {vendor.working_hours && <span className="flex items-center gap-1.5 text-muted-foreground"><Clock3 className="h-4 w-4" />{vendor.working_hours}</span>}
+                {vendor.card_accepted && <span className="flex items-center gap-1.5 text-muted-foreground"><CreditCard className="h-4 w-4" />Temassız ödeme kabul eder</span>}
               </div>
               {vendor.permit_no && <p className="mt-3 text-xs text-muted-foreground">İzin no: ···{vendor.permit_no.slice(-4)}</p>}
               {vendor.discount && <div className="mt-6 rounded-2xl bg-accent p-4 text-accent-foreground"><p className="flex items-center gap-2 text-sm font-semibold"><Percent className="h-4 w-4 text-primary" />Gün sonu indirimi: {vendor.discount.text}</p><p className="mt-1 text-xs opacity-80">{[vendor.discount.price, vendor.discount.remaining ? `${vendor.discount.remaining} adet kaldı` : null].filter(Boolean).join(" · ") || "Satıcı tezgâhta duyurdu"}</p></div>}

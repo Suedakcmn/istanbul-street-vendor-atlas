@@ -15,6 +15,8 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BelediyeRouteImport } from './routes/belediye'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedVendorDashboardRouteImport } from './routes/_authenticated/vendor-dashboard'
+import { Route as SaticiOdemeDemoRouteImport } from './routes/satici/odeme-demo'
+import { Route as SaticiPosKurulumRouteImport } from './routes/satici/pos-kurulum'
 import { Route as VendorVendorIdRouteImport } from './routes/vendor/$vendorId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +49,16 @@ const AuthenticatedVendorDashboardRoute =
     path: '/vendor-dashboard',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const SaticiOdemeDemoRoute = SaticiOdemeDemoRouteImport.update({
+  id: '/satici/odeme-demo',
+  path: '/satici/odeme-demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SaticiPosKurulumRoute = SaticiPosKurulumRouteImport.update({
+  id: '/satici/pos-kurulum',
+  path: '/satici/pos-kurulum',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VendorVendorIdRoute = VendorVendorIdRouteImport.update({
   id: '/vendor/$vendorId',
   path: '/vendor/$vendorId',
@@ -59,6 +71,8 @@ export interface FileRoutesByFullPath {
   '/belediye': typeof BelediyeRoute
   '/account': typeof AuthenticatedAccountRoute
   '/vendor-dashboard': typeof AuthenticatedVendorDashboardRoute
+  '/satici/odeme-demo': typeof SaticiOdemeDemoRoute
+  '/satici/pos-kurulum': typeof SaticiPosKurulumRoute
   '/vendor/$vendorId': typeof VendorVendorIdRoute
 }
 export interface FileRoutesByTo {
@@ -67,6 +81,8 @@ export interface FileRoutesByTo {
   '/belediye': typeof BelediyeRoute
   '/account': typeof AuthenticatedAccountRoute
   '/vendor-dashboard': typeof AuthenticatedVendorDashboardRoute
+  '/satici/odeme-demo': typeof SaticiOdemeDemoRoute
+  '/satici/pos-kurulum': typeof SaticiPosKurulumRoute
   '/vendor/$vendorId': typeof VendorVendorIdRoute
 }
 export interface FileRoutesById {
@@ -77,6 +93,8 @@ export interface FileRoutesById {
   '/belediye': typeof BelediyeRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/vendor-dashboard': typeof AuthenticatedVendorDashboardRoute
+  '/satici/odeme-demo': typeof SaticiOdemeDemoRoute
+  '/satici/pos-kurulum': typeof SaticiPosKurulumRoute
   '/vendor/$vendorId': typeof VendorVendorIdRoute
 }
 export interface FileRouteTypes {
@@ -87,6 +105,8 @@ export interface FileRouteTypes {
     | '/belediye'
     | '/account'
     | '/vendor-dashboard'
+    | '/satici/odeme-demo'
+    | '/satici/pos-kurulum'
     | '/vendor/$vendorId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -95,6 +115,8 @@ export interface FileRouteTypes {
     | '/belediye'
     | '/account'
     | '/vendor-dashboard'
+    | '/satici/odeme-demo'
+    | '/satici/pos-kurulum'
     | '/vendor/$vendorId'
   id:
     | '__root__'
@@ -104,6 +126,8 @@ export interface FileRouteTypes {
     | '/belediye'
     | '/_authenticated/account'
     | '/_authenticated/vendor-dashboard'
+    | '/satici/odeme-demo'
+    | '/satici/pos-kurulum'
     | '/vendor/$vendorId'
   fileRoutesById: FileRoutesById
 }
@@ -112,6 +136,8 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   BelediyeRoute: typeof BelediyeRoute
+  SaticiOdemeDemoRoute: typeof SaticiOdemeDemoRoute
+  SaticiPosKurulumRoute: typeof SaticiPosKurulumRoute
   VendorVendorIdRoute: typeof VendorVendorIdRoute
 }
 
@@ -159,6 +185,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVendorDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/satici/odeme-demo': {
+      id: '/satici/odeme-demo'
+      path: '/satici/odeme-demo'
+      fullPath: '/satici/odeme-demo'
+      preLoaderRoute: typeof SaticiOdemeDemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/satici/pos-kurulum': {
+      id: '/satici/pos-kurulum'
+      path: '/satici/pos-kurulum'
+      fullPath: '/satici/pos-kurulum'
+      preLoaderRoute: typeof SaticiPosKurulumRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vendor/$vendorId': {
       id: '/vendor/$vendorId'
       path: '/vendor/$vendorId'
@@ -187,6 +227,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   BelediyeRoute: BelediyeRoute,
+  SaticiOdemeDemoRoute: SaticiOdemeDemoRoute,
+  SaticiPosKurulumRoute: SaticiPosKurulumRoute,
   VendorVendorIdRoute: VendorVendorIdRoute,
 }
 export const routeTree = rootRouteImport

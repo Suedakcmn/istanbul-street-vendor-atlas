@@ -179,6 +179,12 @@
   .empty-state { border: 1px dashed var(--color-input); border-radius: var(--radius-xl); padding: 2rem; text-align: center; color: var(--color-muted-foreground); }
 }
 
+/* Temassız ödeme dalgaları (demo). Hareket azaltma tercihinde sabit ve görünür kalır. */
+@keyframes nfc-wave { 0% { opacity: 0.15; } 40% { opacity: 1; } 100% { opacity: 0.15; } }
+.nfc-wave { opacity: 0.15; animation: nfc-wave 1.6s ease-in-out infinite; }
+.nfc-wave-2 { animation-delay: 0.2s; }
+.nfc-wave-3 { animation-delay: 0.4s; }
+@media (prefers-reduced-motion: reduce) { .nfc-wave { animation: none !important; opacity: 0.85; } }
 @keyframes pulse-soft { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 .animate-pulse-soft { animation: pulse-soft 2.4s ease-in-out infinite; }
 

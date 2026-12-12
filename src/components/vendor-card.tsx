@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, BadgeCheck, Clock3, MapPin, Package, Percent, Star } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Clock3, CreditCard, MapPin, Package, Percent, Star } from "lucide-react";
 import { tablaImage } from "@/lib/tabla-assets";
 import { categoryLabel, relativeTime, type VendorSummary } from "@/lib/tabla";
 
@@ -35,6 +35,7 @@ export function VendorCard({ vendor, selected, onSelect }: {
           <span className="flex items-center gap-1"><Star className="h-3.5 w-3.5 text-sun" /> {vendor.average_rating?.toFixed(1) ?? "Yeni"} <span>({vendor.review_count})</span></span>
           <span className="flex items-center gap-1"><Package className="h-3.5 w-3.5" /> {vendor.product_count} ürün</span>
           {vendor.permit_approved && <span className="flex items-center gap-1 font-semibold text-success"><BadgeCheck className="h-3.5 w-3.5" /> Belediye izinli</span>}
+          {vendor.card_accepted && <span className="flex items-center gap-1"><CreditCard className="h-3.5 w-3.5" /> Temassız ödeme kabul eder</span>}
         </div>
         {vendor.discount && <p className="mt-2"><span className="badge badge-warm"><Percent className="h-3 w-3" /> {vendor.discount.text}{vendor.discount.price ? ` · ${vendor.discount.price}` : ""}</span></p>}
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">

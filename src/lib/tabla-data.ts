@@ -62,12 +62,14 @@ export type VendorDoc = {
   gunler?: number[];
   not?: string;
   indirim?: { metin: string; fiyat?: string | number | null; kalan?: number | null; bitis: number } | null;
+  fiyat?: number | null;
   aciklama?: string;
   gorsel?: string | null;
   satisModeli?: SellingModel;
   calismaSaatleri?: string | null;
   olusturma?: number;
   gorunur?: boolean;
+  kartKabul?: boolean;
   demo?: boolean;
   seed?: boolean;
 };
@@ -153,6 +155,7 @@ export function summarize(v: VendorDoc, products: ProductDoc[], reviews: ReviewD
     permit_approved: v.izinOnay === true,
     permit_no: v.izinNo || null,
     discount: discountOf(v, now),
+    card_accepted: v.kartKabul === true,
   };
 }
 
@@ -317,6 +320,7 @@ export async function createVendor(input: {
   description: string;
   sellingModel: SellingModel;
   workingHours: string;
+  image: string | null;
 }) {
   const user = await requireAccount();
   const ref = await addDoc(collection(db(), "saticilar"), {
@@ -336,7 +340,8 @@ export async function createVendor(input: {
     not: "",
     indirim: null,
     aciklama: input.description.trim().slice(0, 300),
-    gorsel: null,
+    gorsel: input.image,
+    kartKabul: false,
     satisModeli: input.sellingModel,
     calismaSaatleri: input.workingHours.trim().slice(0, 60) || null,
     olusturma: Date.now(),
@@ -391,6 +396,31 @@ export async function setSellingStatus(vendor: VendorDoc, status: "active" | "pa
     // "Devam et" = Hâlâ buradayım.
     await updateDoc(vendorRef(vendor.id), { mola: false, sonSinyal: Date.now(), gunler: recentDays(vendor.gunler) });
   }
+}
+
+/** Tezgâh fotoğrafı (sıkıştırılmış data URL; Keşfet kartında ve satıcı sayfasında görünür). */
+export async function saveVendorImage(vendorId: string, image: string) {
+  await requireAccount();
+  await updateDoc(vendorRef(vendorId), { gorsel: image });
+}
+
+/** "Kart geçer" anahtarı. Yalnızca bir işaret: ödeme bilgisi yazılmaz, ödeme alınmaz. */
+export async function setCardAcceptance(vendorId: string, accepted: boolean) {
+  await requireAccount();
+  await updateDoc(vendorRef(vendorId), { kartKabul: accepted });
+}
+
+/** Demo ödeme ekranındaki birim fiyat: satıcının fiyatı, yoksa ilk eklenen (ana) mevcut ürünün fiyatı. */
+export function unitPriceOf(
+  v: Pick<VendorDoc, "fiyat"> | null | undefined,
+  products: { fiyat: number; mevcut?: boolean; olusturma?: number }[],
+  fallback = 20,
+) {
+  if (typeof v?.fiyat === "number" && v.fiyat > 0) return v.fiyat;
+  const main = products
+    .filter((p) => p.mevcut !== false && p.fiyat > 0)
+    .sort((a, b) => (a.olusturma ?? 0) - (b.olusturma ?? 0))[0];
+  return main?.fiyat ?? fallback;
 }
 
 export async function savePermitNumber(vendorId: string, permitNo: string) {
