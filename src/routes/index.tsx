@@ -47,8 +47,8 @@ function Index() {
     <div className="min-h-screen">
       <AppHeader />
       <main className="mx-auto max-w-[1480px] px-5 py-7 md:px-8 md:py-10">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(400px,0.92fr)] xl:gap-10">
-          <section>
+        <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(400px,0.92fr)] xl:gap-10">
+          <section className="min-w-0">
             <div className="max-w-2xl">
               <div className="flex items-center gap-2 text-primary">
                 <span className="h-px w-8 bg-primary" />
@@ -78,13 +78,13 @@ function Index() {
               </div>
               <span className="hidden text-xs text-muted-foreground sm:block">Canlı konumlar otomatik yenilenir</span>
             </div>
-            <div className="grid gap-4 xl:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
               {filtered.map((vendor) => <VendorCard key={vendor.id} vendor={vendor} selected={selectedId === vendor.id} onSelect={() => setSelectedId(vendor.id)} />)}
             </div>
             {filtered.length === 0 && <div className="empty-state"><Search className="mx-auto mb-3 h-6 w-6" /><p className="font-medium text-foreground">Bu aramayla eşleşen satıcı yok.</p><button className="button-ghost mt-2" onClick={() => { setQuery(""); setCategory("all"); }}>Filtreleri temizle</button></div>}
           </section>
 
-          <aside className="lg:sticky lg:top-6 lg:self-start">
+          <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
             <div className="map-shell relative h-[520px] lg:h-[calc(100vh-120px)] lg:min-h-[650px]">
               <ClientOnly fallback={<MapFallback />}>
                 <Suspense fallback={<MapFallback />}><TablaMap vendors={filtered} selectedId={selectedId} onSelect={setSelectedId} /></Suspense>

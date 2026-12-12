@@ -3,66 +3,73 @@
   "capabilities": [
     {
       "capability": "application_shell",
-      "source": "TanStack Start source; index route is an unfinished placeholder",
+      "source": "TanStack Start source; index route was an unfinished placeholder",
       "outcome": "migrate",
-      "status": "in_progress",
-      "next_action": "Recreate the shell and implement the documented Tabla map, storefront, vendor and customer flows so the migrated app is usable."
+      "status": "verified",
+      "next_action": "None. The Tabla map, storefront, customer and vendor flows are implemented and browser-tested."
     },
     {
       "capability": "database_schema",
       "source": "drizzle/migrations/0000_tabla_schema.sql: 13 public tables, roles, grants, RLS, functions and triggers",
       "outcome": "migrate",
-      "status": "pending",
-      "next_action": "Apply the source schema to Lovable Cloud and verify access rules."
+      "status": "verified",
+      "next_action": "None. Imported exactly, then restricted the internal session-duration helper after the security linter review."
     },
     {
       "capability": "bundled_demo_records",
-      "source": "drizzle/migrations/0001_tabla_demo_seed.sql: demo vendors, products, sessions, reviews and demands",
+      "source": "drizzle/migrations/0001_tabla_demo_seed.sql",
       "outcome": "migrate",
-      "status": "pending",
-      "next_action": "Apply the demo seed and verify representative counts and relations."
+      "status": "verified",
+      "next_action": "None. Verified 10 demo vendors, 32 products, 9 sessions, 10 reviews and 14 demo demands."
     },
     {
       "capability": "production_records",
       "source": "No production record export is attached",
       "outcome": "migrate",
       "status": "pending",
-      "next_action": "Request CSV or JSON exports of application tables after preview."
+      "next_action": "User must attach CSV or JSON exports of the original application tables."
     },
     {
       "capability": "auth_identities",
       "source": "Auth integration is present but no user export is attached",
       "outcome": "migrate",
       "status": "pending",
-      "next_action": "Request user emails and original user IDs after preview; preserve first-login verification and password setup."
+      "next_action": "User must attach user emails and original user IDs; then import identities with first-login email verification and password setup."
     },
     {
       "capability": "authorization",
-      "source": "profiles, user_roles, has_role, owner policies and admin assignment in the source schema",
+      "source": "profiles, user_roles, has_role, owner policies and admin assignment",
       "outcome": "migrate",
-      "status": "pending",
-      "next_action": "Preserve server-controlled roles and ownership checks."
+      "status": "verified",
+      "next_action": "None. Owner-scoped writes worked and a second test account could not read another customer's private request."
     },
     {
       "capability": "storage",
       "source": "Own-folder storage policies for vendor-media and permit-docs",
       "outcome": "migrate",
-      "status": "pending",
-      "next_action": "Create both buckets and verify owner-scoped uploads."
+      "status": "implemented",
+      "next_action": "Both private buckets, size limits and source policies are present; the permit-file upload itself was not exercised."
+    },
+    {
+      "capability": "demo_image_assets",
+      "source": "Twelve original vendor and product photographs referenced by the demo seed",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None. Original images were preserved as Lovable assets and render in the preview."
     },
     {
       "capability": "uploaded_file_bytes",
-      "source": "The archive contains image references but no uploaded vendor or permit files",
+      "source": "No production vendor uploads or permit documents are included in the archive",
       "outcome": "migrate",
       "status": "pending",
-      "next_action": "Request original storage files if production media must be retained."
+      "next_action": "User must supply original storage files if production media must be retained."
     },
     {
       "capability": "live_updates",
       "source": "notifications publication and public doorbell triggers",
       "outcome": "migrate",
-      "status": "pending",
-      "next_action": "Recreate subscriptions and verify a visible update."
+      "status": "verified",
+      "next_action": "None. A second open screen changed from offline to live and back without reloading."
     },
     {
       "capability": "external_providers",
@@ -83,21 +90,21 @@
       "source": "The archive's private environment file was excluded and not read; no user-owned provider variables detected",
       "outcome": "not_present",
       "status": "verified",
-      "next_action": "Use newly provisioned Lovable Cloud configuration only."
+      "next_action": "None. Newly provisioned Lovable Cloud configuration is used."
     },
     {
       "capability": "cutover",
       "source": "Original Lovable project archive",
       "outcome": "migrate",
-      "status": "pending",
-      "next_action": "Publish only after the migrated preview is verified; no external callers require cutover."
+      "status": "ready",
+      "next_action": "Publish after reviewing the preview; no external callers require cutover."
     },
     {
       "capability": "verification",
-      "source": "Build, routing, public reads, representative CRUD, access boundaries and live update checks",
+      "source": "Build, routes, public reads, CRUD, access boundaries, mobile layout and live updates",
       "outcome": "verify",
-      "status": "pending",
-      "next_action": "Exercise the preview end to end and remove temporary verification records."
+      "status": "verified_with_limits",
+      "next_action": "Core flows passed with temporary accounts and all test records were removed. Social-provider redirects, email confirmation and permit upload were not exercised."
     }
   ]
 }
