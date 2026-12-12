@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Internal settings
+- Keep `app_settings` inaccessible to `anon` and `authenticated`; trusted database functions read it internally so configuration is not exposed through the data API.
+- Run the opt-in live settings-access tests with a temporary session file when changing this access rule; never commit session credentials.
