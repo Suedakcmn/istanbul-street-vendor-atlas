@@ -1,0 +1,103 @@
+{
+  "source": "pixel-perfect-promise-8315-main.zip",
+  "capabilities": [
+    {
+      "capability": "application_shell",
+      "source": "TanStack Start source; index route is an unfinished placeholder",
+      "outcome": "migrate",
+      "status": "in_progress",
+      "next_action": "Recreate the shell and implement the documented Tabla map, storefront, vendor and customer flows so the migrated app is usable."
+    },
+    {
+      "capability": "database_schema",
+      "source": "drizzle/migrations/0000_tabla_schema.sql: 13 public tables, roles, grants, RLS, functions and triggers",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Apply the source schema to Lovable Cloud and verify access rules."
+    },
+    {
+      "capability": "bundled_demo_records",
+      "source": "drizzle/migrations/0001_tabla_demo_seed.sql: demo vendors, products, sessions, reviews and demands",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Apply the demo seed and verify representative counts and relations."
+    },
+    {
+      "capability": "production_records",
+      "source": "No production record export is attached",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Request CSV or JSON exports of application tables after preview."
+    },
+    {
+      "capability": "auth_identities",
+      "source": "Auth integration is present but no user export is attached",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Request user emails and original user IDs after preview; preserve first-login verification and password setup."
+    },
+    {
+      "capability": "authorization",
+      "source": "profiles, user_roles, has_role, owner policies and admin assignment in the source schema",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Preserve server-controlled roles and ownership checks."
+    },
+    {
+      "capability": "storage",
+      "source": "Own-folder storage policies for vendor-media and permit-docs",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Create both buckets and verify owner-scoped uploads."
+    },
+    {
+      "capability": "uploaded_file_bytes",
+      "source": "The archive contains image references but no uploaded vendor or permit files",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Request original storage files if production media must be retained."
+    },
+    {
+      "capability": "live_updates",
+      "source": "notifications publication and public doorbell triggers",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Recreate subscriptions and verify a visible update."
+    },
+    {
+      "capability": "external_providers",
+      "source": "No payment, email, analytics, AI or other external production provider detected",
+      "outcome": "not_present",
+      "status": "verified",
+      "next_action": "None."
+    },
+    {
+      "capability": "public_endpoints_callbacks_webhooks_schedules",
+      "source": "No API routes, callbacks, webhooks, edge functions or schedules detected",
+      "outcome": "not_present",
+      "status": "verified",
+      "next_action": "None."
+    },
+    {
+      "capability": "secrets",
+      "source": "The archive's private environment file was excluded and not read; no user-owned provider variables detected",
+      "outcome": "not_present",
+      "status": "verified",
+      "next_action": "Use newly provisioned Lovable Cloud configuration only."
+    },
+    {
+      "capability": "cutover",
+      "source": "Original Lovable project archive",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Publish only after the migrated preview is verified; no external callers require cutover."
+    },
+    {
+      "capability": "verification",
+      "source": "Build, routing, public reads, representative CRUD, access boundaries and live update checks",
+      "outcome": "verify",
+      "status": "pending",
+      "next_action": "Exercise the preview end to end and remove temporary verification records."
+    }
+  ]
+}
